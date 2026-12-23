@@ -220,7 +220,11 @@ struct ShedLevels {
 ShedLevels shed_levels(long total_kb);
 // The tier a guest process at path is shed in with pct% of host memory available (0 first,
 // then 1), or -1 when it is not shed at that level.
-int shed_tier(const char* path, long pct, const ShedLevels& levels);
+int shed_tier(const char* path, long pct, const ShedLevels& levels,
+              bool swap_daemons = false, bool allow_early_appex = true);
+// True when swap usage and available memory together warrant shedding non-core daemons
+// before ZRAM thrashing forces kswapd to swap out active UI and GPU host pages.
+bool shed_daemons_for_swap(long total_kb, long avail_kb, long swap_total_kb, long swap_free_kb);
 // Maximum processes to shed this tick given host memory and the live count of
 // restartable widget, poster and wallpaper extensions. Zero leaves them alone.
 int shed_budget(long total_kb, long avail_kb, long swap_total_kb, long swap_free_kb,
